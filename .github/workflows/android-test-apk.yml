@@ -1,0 +1,71 @@
+name: Build test APK (install on your phone)
+
+# Builds an installable .apk. No keys or secrets needed.
+# Runs on every push to main, or manually: Actions tab -> this workflow -> Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK parts (API 36)
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate Android project, icons and splash
+        run: |
+          PKG=$(jq -r .appId capacitor.config.json)
+          # real store link for the in-game Share button
+          sed -i "s/__APP_ID__/$PKG/" www/game.js
+          # AdMob: empty IDs in capacitor.config.json = Google test ads
+          ADMOB_APP=$(jq -r '.plugins.AdMob.appId // ""' capacitor.config.json)
+          ADMOB_INT=$(jq -r '.plugins.AdMob.interstitialId // ""' capacitor.config.json)
+          ADS_EVERY=$(jq -r '.plugins.AdMob.every // 5' capacitor.config.json)
+          [ -z "$ADMOB_APP" ] && ADMOB_APP="ca-app-pub-3940256099942544~3347511713"
+          [ -n "$ADMOB_INT" ] && sed -i "s#__ADMOB_INTERSTITIAL__#$ADMOB_INT#" www/game.js
+          sed -i "s/every: 5,/every: $ADS_EVERY,/" www/game.js
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#05040d' --splashBackgroundColor '#05040d' --splashBackgroundColorDark '#05040d'
+          # portrait only
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          # AdMob application ID (required, otherwise the app crashes on start)
+          sed -i "s#</application>#    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP\"/>\n    </application>#" android/app/src/main/AndroidManifest.xml
+          grep -q "gms.ads.APPLICATION_ID" android/app/src/main/AndroidManifest.xml
+          # fullscreen + keep-screen-on activity
+          DIR=android/app/src/main/java/$(echo "$PKG" | tr . /)
+          mkdir -p "$DIR"; rm -f "$DIR/MainActivity.kt"
+          sed "s/__PKG__/$PKG/" native/MainActivity.java > "$DIR/MainActivity.java"
+          sed -E -i "s/versionCode[[:space:]]*=?[[:space:]]*[0-9]+/versionCode = ${{ github.run_number }}/; s/versionName[[:space:]]*=?[[:space:]]*\"[^\"]*\"/versionName = \"2.0.${{ github.run_number }}-test\"/" android/app/build.gradle
+          npx cap sync android
+
+      - name: Use the project's fixed test key (so new APKs install over old ones)
+        run: mkdir -p ~/.android && cp native/debug.keystore ~/.android/debug.keystore
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Save the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: void-dodge-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
