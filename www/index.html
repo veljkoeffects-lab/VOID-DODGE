@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#05040d">
+<title>VOID DODGE</title>
+<link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Montserrat-Italic.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="c"></canvas>
+
+<!-- in-game HUD -->
+<div id="hud" class="h">
+  <button id="pb" class="ib" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+  <div id="scw"><div id="sc">0</div><div id="od" class="h"><i id="odf"></i></div><div id="odl">0.0s</div></div>
+  <div id="cmb"><b id="cmx">x1</b><span>COMBO</span><i><u id="cmt"></u></i></div>
+  <div id="stk"></div>
+  <div id="shd" class="h"><svg viewBox="0 0 24 24"><path d="M12 2 20 6.5v11L12 22l-8-4.5v-11z"/></svg></div>
+</div>
+<div id="tut" class="h"><div id="tutf"></div><div id="tutt"></div></div>
+<div id="toasts"></div>
+
+<!-- MENU -->
+<section id="menu" class="scr">
+  <div class="logo">
+    <svg class="ring" viewBox="0 0 220 130" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8b5cff"/><stop offset=".55" stop-color="#00e5ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><ellipse cx="110" cy="66" rx="100" ry="50" fill="none" stroke="url(#rg)" stroke-width="3.2" stroke-linecap="round" pathLength="100" stroke-dasharray="62 38"/></svg>
+    <div class="lw"><div class="l1">VOID</div><div class="l2">DODGE</div></div>
+  </div>
+  <div class="tag">SURVIVE · CRASH · DOMINATE</div>
+  <button id="play" class="playb" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></button>
+  <div id="mbest" class="mbest"></div>
+  <div class="lvrow"><span id="mlv" class="lv">LV 1</span><div class="xpb"><i id="mxp"></i></div><span id="mnext" class="xpg"></span></div>
+  <div class="card"><div class="ch">MISSIONS</div><div id="mmis" class="mis"></div></div>
+  <nav class="bot">
+    <button id="bskin" class="nb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="9.5" r="2"/></svg><span>SKINS</span><em id="skdot" class="dot h"></em></button>
+    <button id="bset" class="nb"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>SETTINGS</span></button>
+  </nav>
+</section>
+
+<!-- PAUSE -->
+<section id="pause" class="scr h">
+  <h1 class="ttl">PAUSED</h1>
+  <button id="res" class="btn"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>RESUME</button>
+  <div class="row"><button id="psfx" class="btn2 tgb">SOUND</button></div>
+  <button id="phome" class="btn2">QUIT TO MENU</button>
+</section>
+
+<!-- GAME OVER -->
+<section id="over" class="scr h">
+  <h2 class="go">GAME OVER</h2>
+  <div id="obadge" class="badge"></div>
+  <div class="olab">SCORE</div>
+  <div id="os" class="big">0</div>
+  <div id="ob" class="obest"></div>
+  <div id="ochips" class="chips"></div>
+  <div class="lvrow"><span id="olv" class="lv">LV 1</span><div class="xpb"><i id="oxp"></i></div><span id="oxpg" class="xpg"></span></div>
+  <div id="ounl" class="unl h"></div>
+  <div class="card"><div class="ch">MISSIONS</div><div id="omis" class="mis"></div></div>
+  <button id="retry" class="btn"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>RETRY</button>
+  <div class="row"><button id="ohome" class="btn2">MENU</button><button id="oshare" class="btn2"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" fill="none" stroke-width="2"/></svg>SHARE</button></div>
+</section>
+
+<!-- SKINS -->
+<section id="skins" class="scr h">
+  <h1 class="ttl">SKINS</h1>
+  <div class="sub2">Level up to unlock new orbs</div>
+  <div id="skg" class="skg"></div>
+  <button class="btn2 bk" data-back>BACK</button>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="scr h">
+  <h1 class="ttl">SETTINGS</h1>
+  <div class="card set">
+    <div class="sr"><span>Sound effects</span><button class="tg" data-k="sfx" aria-label="Sound effects"></button></div>
+    <div class="sr"><span>Vibration</span><button class="tg" data-k="vib" aria-label="Vibration"></button></div>
+    <div class="sr"><span>Reduce flashing &amp; shake</span><button class="tg" data-k="calm" aria-label="Reduce flashing"></button></div>
+    <div class="sr"><span>Control speed</span><div class="seg" id="sens"><button data-v="0">LOW</button><button data-v="1">MID</button><button data-v="2">HIGH</button></div></div>
+    <div class="sr"><span>Tutorial</span><button id="rtut" class="btn3">REPLAY</button></div>
+    <div class="sr h" id="privrow"><span>Ad privacy</span><button id="priv" class="btn3">OPTIONS</button></div>
+  </div>
+  <div class="fine">Plays fully offline. When online, a short ad may show between runs.<br><span id="ver"></span></div>
+  <button class="btn2 bk" data-back>BACK</button>
+</section>
+
+<!-- AD PREVIEW (browser only; the Android app shows a real AdMob ad here) -->
+<section id="adpv" class="scr h">
+  <div class="adbox">
+    <div class="adtag">AD</div>
+    <button id="adx" class="adx" disabled>5</button>
+    <div class="adin"><b>Ad space</b><span>In the Android app a Google AdMob ad shows here after every 5th run.</span></div>
+  </div>
+</section>
+
+<script src="game.js"></script>
+</body></html>

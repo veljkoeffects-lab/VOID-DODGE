@@ -1,0 +1,16 @@
+{
+  "appId": "com.voiddodge.game",
+  "appName": "VOID DODGE",
+  "webDir": "www",
+  "backgroundColor": "#050509",
+  "android": {
+    "backgroundColor": "#050509"
+  },
+  "plugins": {
+    "AdMob": {
+      "appId": "",
+      "interstitialId": "",
+      "every": 5
+    }
+  }
+}
