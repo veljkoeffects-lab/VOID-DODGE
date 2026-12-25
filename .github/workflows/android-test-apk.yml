@@ -23,9 +23,9 @@ jobs:
           java-version: 21
 
       - uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK parts (API 36)
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        with:
+          # the old default package "tools" no longer exists, so name the packages explicitly
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
 
       - name: Install dependencies
         run: npm install
@@ -69,3 +69,4 @@ jobs:
           name: void-dodge-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
